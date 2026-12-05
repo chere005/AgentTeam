@@ -1,4 +1,8 @@
-# AgentTeam 0.9.0
+# AgentTeam 0.10.0
+
+Open AgentTeam → Licenses for the app license, bundled library notices, Chromium notices, terminal component licenses, and Windows installer terms. The notices also point to the license files for bundled skills and team packs.
+
+## Earlier release notes: 0.9.0
 
 Codex reviewers can read their assigned task folders without receiving write access, and an empty findings list can satisfy a review contract.
 
