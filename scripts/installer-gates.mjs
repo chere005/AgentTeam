@@ -96,9 +96,7 @@ export function verify({
   const notices = platform === "mac" ? resources : app;
   if (!existsSync(join(notices, "LICENSES.chromium.html")))
     fail("Chromium notice LICENSES.chromium.html not in the package");
-  const electronLicense =
-    platform === "mac" ? "LICENSE.electron.txt" : "LICENSE";
-  if (!existsSync(join(notices, electronLicense)))
+  if (!existsSync(join(notices, "LICENSE.electron.txt")))
     fail("Electron LICENSE not in the package");
   // asar: the compiled app and the right version.
   const asarPath = join(resources, "app.asar");
