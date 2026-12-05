@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { editorNotices } from "./editor-notices.mjs";
+import { dependencyKeys, editorNotices } from "./editor-notices.mjs";
+import { runtimeNotices, runtimeNoticesPath } from "./runtime-notices.mjs";
 
 const root = new URL("..", import.meta.url).pathname.replace(
   /^\/([A-Za-z]:)/,
@@ -71,26 +72,21 @@ if (missingIntegrity)
   fail(`${missingIntegrity} lock entries lack resolved/integrity`);
 
 // 2. Production dependency licenses (lock metadata first, installed package.json as fallback)
-const prod = new Set();
-const walk = (name, from) => {
-  let dir = from;
-  for (;;) {
-    const key = (dir ? dir + "/" : "") + "node_modules/" + name;
-    if (lock.packages[key]) return void visit(key);
-    if (!dir) return;
-    dir = dir.includes("/node_modules/")
-      ? dir.slice(0, dir.lastIndexOf("/node_modules/"))
-      : "";
-  }
-};
-const visit = (key) => {
-  if (prod.has(key)) return;
-  prod.add(key);
-  const e = lock.packages[key];
-  for (const d of Object.keys({ ...e.dependencies, ...e.optionalDependencies }))
-    walk(d, key);
-};
-for (const d of Object.keys(pkg.dependencies ?? {})) walk(d, "");
+const prod = new Set(
+  dependencyKeys(Object.keys(pkg.dependencies ?? {}), lock.packages),
+);
+try {
+  const committed = readFileSync(at(runtimeNoticesPath), "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
+  if (committed !== runtimeNotices(lock.packages))
+    fail(
+      "Runtime dependency notices are stale; run node scripts/runtime-notices.mjs --write",
+    );
+} catch (error) {
+  fail("Runtime notices: " + error.message);
+}
 const licenseOf = (key) => {
   const e = lock.packages[key];
   if (e.license) return e.license;

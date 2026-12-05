@@ -131,7 +131,7 @@ function fixture(
   };
   for (const rel of requiredResources) put(join(resources, rel));
   const notices = platform === "mac" ? resources : app;
-  put(join(notices, "LICENSE.electron.txt"));
+  put(join(notices, platform === "mac" ? "LICENSE.electron.txt" : "LICENSE"));
   put(join(notices, "LICENSES.chromium.html"));
   const pty = join(
     resources,
@@ -259,6 +259,11 @@ test("verify names what is wrong", () => {
     ],
     ["missing notice", { drop: "LICENSES.chromium.html" }, /Chromium notice/],
     ["missing own notice", { drop: "EDITOR-LICENSES.txt" }, /EDITOR-LICENSES/],
+    [
+      "missing runtime notices",
+      { drop: "THIRD-PARTY-NOTICES.txt" },
+      /THIRD-PARTY-NOTICES/,
+    ],
     ["missing pty", { drop: "pty.node" }, /node-pty/],
   ];
   for (const [, opts, re] of cases) {

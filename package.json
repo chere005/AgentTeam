@@ -17,6 +17,7 @@
     "backend": "node src/server.ts",
     "dev:ui": "vite",
     "build": "vite build && node scripts/build.mjs",
+    "audit:release": "node scripts/audit-release.mjs",
     "prepare": "node scripts/install-hooks.mjs && node scripts/native-deps.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "test:ui": "npm run build && playwright test",
@@ -87,6 +88,10 @@
       "!node_modules/node-pty/prebuilds/darwin-x64/**/*"
     ],
     "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
       {
         "from": "assets",
         "to": "assets"

@@ -465,9 +465,35 @@ async function start() {
   store.events.on("event", (event) => {
     if (win && !win.isDestroyed()) win.webContents.send("team-event", event);
   });
+  const runtimeNotices = app.isPackaged
+    ? process.platform === "darwin"
+      ? process.resourcesPath
+      : dirname(process.execPath)
+    : join(project, "node_modules", "electron", "dist");
+  const openLicense = async (file: string) => {
+    const error = await shell.openPath(file);
+    if (error) dialog.showErrorBox("Could not open the license file", error);
+  };
+  const licenses = join(project, "assets", "licenses");
+  const licenseItems = [
+    [
+      "AgentTeam and Third-Party Libraries…",
+      join(licenses, "THIRD-PARTY-NOTICES.txt"),
+    ],
+    ["Chromium…", join(runtimeNotices, "LICENSES.chromium.html")],
+    ["Terminal Components…", join(licenses, "TERMINAL-LICENSES.txt")],
+    ["Windows Installer…", join(licenses, "NSIS-LICENSE.txt")],
+  ].map(([label, file]) => ({ label, click: () => void openLicense(file) }));
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
-      { label: "AgentTeam", submenu: [{ role: "about" }, { role: "quit" }] },
+      {
+        label: "AgentTeam",
+        submenu: [
+          { role: "about" },
+          { label: "Licenses", submenu: licenseItems },
+          { role: "quit" },
+        ],
+      },
       {
         label: "Edit",
         submenu: [

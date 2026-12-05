@@ -57,9 +57,12 @@ export function unpackedApp(platform, arch, dir = "release") {
 /** Files the unpacked resources must contain (relative to the resources folder). */
 export const requiredResources = [
   "app.asar",
+  "LICENSE",
   "assets/licenses/ACP-SDK-LICENSE.txt",
   "assets/licenses/EDITOR-LICENSES.txt",
   "assets/licenses/TERMINAL-LICENSES.txt",
+  "assets/licenses/NSIS-LICENSE.txt",
+  "assets/licenses/THIRD-PARTY-NOTICES.txt",
   "assets/recommended-skills.json",
   "assets/skills",
   "assets/team-templates",
@@ -93,11 +96,9 @@ export function verify({
   const notices = platform === "mac" ? resources : app;
   if (!existsSync(join(notices, "LICENSES.chromium.html")))
     fail("Chromium notice LICENSES.chromium.html not in the package");
-  if (
-    !["LICENSE", "LICENSE.electron.txt"].some((n) =>
-      existsSync(join(notices, n)),
-    )
-  )
+  const electronLicense =
+    platform === "mac" ? "LICENSE.electron.txt" : "LICENSE";
+  if (!existsSync(join(notices, electronLicense)))
     fail("Electron LICENSE not in the package");
   // asar: the compiled app and the right version.
   const asarPath = join(resources, "app.asar");
